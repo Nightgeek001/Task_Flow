@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  username     String
+  passwordHash String
+  boards       Board[]
+}
+
+model Board {
+  id      String @id @default(cuid())
+  title   String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId String
+  lists   List[]
+}
+
+model List {
+  id      String @id @default(cuid())
+  title   String
+  order   Int // To store the order of the list
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  boardId String
+  cards   Card[]
+}
+
+model Card {
+  id          String  @id @default(cuid())
+  title       String
+  description String? // The '?' makes it optional
+  order       Int // To store the order of the card within the list
+  list        List    @relation(fields: [listId], references: [id], onDelete: Cascade)
+  listId      String
+}
