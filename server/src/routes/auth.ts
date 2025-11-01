@@ -70,6 +70,7 @@ router.post("/register", async (req, res) => {
 //--Login Endpoint--
 router.post('/login', async (req, res) => {
     try {
+        console.log('Login attempt:', { email: req.body.email });
         const { email, password } = req.body;
 
         // 1. Validate input
@@ -82,7 +83,15 @@ router.post('/login', async (req, res) => {
         // 2. Find the user by email
         const user = await prisma.user.findUnique({
             where: { email: email },
+            select: {
+                id: true,
+                email: true,
+                username: true,
+                passwordHash: true
+            }
         });
+
+        console.log('User found:', user ? 'yes' : 'no');
 
         // 3. Check if user exists
         if (!user) {

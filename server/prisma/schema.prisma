@@ -8,35 +8,70 @@ datasource db {
 }
 
 model User {
-  id           String  @id @default(cuid())
-  email        String  @unique
-  username     String
-  passwordHash String
-  boards       Board[]
+  id               String        @id @default(cuid())
+  email            String        @unique
+  username         String
+  passwordHash     String
+  boards           Board[]
+  boardMemberships BoardMember[]
+  assignedCards    Card[]        @relation("CardAssignees")
 }
 
 model Board {
-  id      String @id @default(cuid())
+  id      String        @id @default(cuid())
   title   String
-  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   ownerId String
+  color   String?
+  owner   User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  members BoardMember[]
+  invites Invite[]
   lists   List[]
 }
 
 model List {
-  id      String @id @default(cuid())
+  id      String  @id @default(cuid())
   title   String
-  order   Int // To store the order of the list
-  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  order   Int
   boardId String
+  color   String?
   cards   Card[]
+  board   Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
 }
 
 model Card {
-  id          String  @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
-  description String? // The '?' makes it optional
-  order       Int // To store the order of the card within the list
-  list        List    @relation(fields: [listId], references: [id], onDelete: Cascade)
+  description String?
+  order       Int
   listId      String
+  color       String?
+  createdAt   DateTime  @default(now())
+  dueDate     DateTime?
+  status      String    @default("todo")
+  updatedAt   DateTime  @default(now()) @updatedAt
+  list        List      @relation(fields: [listId], references: [id], onDelete: Cascade)
+  assignees   User[]    @relation("CardAssignees")
+}
+
+model BoardMember {
+  id        String   @id @default(cuid())
+  boardId   String
+  userId    String
+  role      String   @default("member")
+  createdAt DateTime @default(now())
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, userId])
+}
+
+model Invite {
+  id        String   @id @default(cuid())
+  boardId   String
+  email     String
+  token     String   @unique
+  role      String   @default("member")
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
 }
